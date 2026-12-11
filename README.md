@@ -19,6 +19,3 @@
 
 使用 Python 3 执行 `python3 scripts/test_build.py` 和 `python3 scripts/build.py`，然后用 `python3 -m http.server 8000 --directory _site` 预览。只将生成的 `_site/` 发布为网站。
 
-## 致谢
-
-感谢 [@yifengchen07](https://github.com/yifengchen07) 提供最初的课程查询网页，其中内置了一份课表数据。
