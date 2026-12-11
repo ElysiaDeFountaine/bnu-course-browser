@@ -53,7 +53,7 @@ function validSharedId(id){return typeof id==='string' && id.length>0 && id.leng
 function toSharedBatch(item){
   if(!validSharedId(item?.id)||typeof item.grade!=='string'||typeof item.major!=='string'||!Array.isArray(item.records))throw new Error('共享课表格式无效。');
   return makeBatch({
-    id:'shared:'+item.id,sharedId:item.id,grade:item.grade,major:item.major,semester:str(item.semester),
+    id:'shared:'+item.id,sharedId:item.id,college:typeof item.college==='string'?item.college:'',grade:item.grade,major:item.major,semester:str(item.semester),
     filename:'共享课表',records:item.records
   });
 }
@@ -93,11 +93,12 @@ async function refreshShared(prefix=''){
     sharedStatus(action+'未能刷新共享课表。'+error.message+' 本机课表仍可查询。',true);
   }finally{if(ver===sharedRead)shareAbort=null;}
 }
-function publicBatch(d,grade,major){
+function publicBatch(d,college,grade,major){
   const source=d?.data?.jslist;
   if(!Array.isArray(source)||!source.length||source.length>5000)throw new Error('共享文件须含 1 至 5000 条 data.jslist 排课记录。');
   const semester=d.data.xnxq==null?'':d.data.xnxq;
   if(typeof semester!=='string'||Array.from(semester).length>120)throw new Error('学期须为不超过 120 个字符的文字。');
+  if(Array.from(college).length>80)throw new Error('学院最多 80 个字符。');
   if(Array.from(grade).length>32||Array.from(major).length>80)throw new Error('年级最多 32 个字符，专业最多 80 个字符。');
   const records=source.map((r,i)=>{
     if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.kcmc!=='string'||!r.kcmc.trim())throw new Error('第 '+(i+1)+' 条记录缺少有效课程名称。');
@@ -110,25 +111,28 @@ function publicBatch(d,grade,major){
     }
     return filtered;
   });
-  return {grade,major,semester,records};
+  return {college,grade,major,semester,records};
 }
 async function shareSelectedFile(){
   if(sharedBusy||savingImport||(ready&&$('confirmImport').disabled)||!dialog.open)return;
   $('importError').textContent='';
+  if(!$('importCollege')){
+    $('importError').textContent='页面已更新。请刷新后填写学院，再上传并共享。';return;
+  }
   if(!$('file').reportValidity())return;
-  const grade=$('importGrade').value.trim(), major=$('importMajor').value.trim();
-  if(!grade||!major){
-    $('importError').textContent='上传并共享前，请填写年级和专业。';
-    $(!grade?'importGrade':'importMajor').focus();return;
+  const college=$('importCollege').value.trim(), grade=$('importGrade').value.trim(), major=$('importMajor').value.trim();
+  if(!college||!grade||!major){
+    $('importError').textContent='上传并共享前，请填写学院、年级和专业。';
+    $(!college?'importCollege':!grade?'importGrade':'importMajor').focus();return;
   }
   const file=$('file').files[0];
   sharedBusy=true;savingImport=true;
-  const ids=['file','importGrade','importMajor','confirmImport','shareImport','cancelImport'];
+  const ids=['file','importCollege','importGrade','importMajor','confirmImport','shareImport','cancelImport'];
   for(const id of ids)$(id).disabled=true;
   $('shareImport').textContent='正在上传…';
   try{
     const input=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
-    const item=publicBatch(input,grade,major), body=JSON.stringify(item);
+    const item=publicBatch(input,college,grade,major), body=JSON.stringify(item);
     if(new Blob([body]).size>3*1024*1024)throw new Error('共享数据超过 3 MiB，请分成多个文件后上传。');
     const saved=await shareRequest('','POST',body);
     if(!validSharedId(saved?.id)||typeof saved.duplicate!=='boolean')throw new Error('未能确认上传结果，请先刷新共享课表。');
