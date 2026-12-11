@@ -68,12 +68,13 @@ dialog h2{font-size:20px;margin:0 0 4px}
 #sharedNotice{font-size:13px;color:#435670;background:#f7faff;padding:11px 16px}
 #sharedNotice[data-problem="true"]{background:#fff8ed;color:#764618}
 dialog .note{line-height:1.6}
+.origin-credit{margin-top:4px;font-size:13px}.origin-credit a{color:#23558b;text-underline-offset:2px}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div><h1>课程查询</h1><p id="semester" role="status" aria-live="polite">正在读取本地课程库…</p></div>
+    <div><h1>课程查询</h1><p id="semester" role="status" aria-live="polite">正在读取本地课程库…</p><p class="origin-credit">感谢 <a href="https://github.com/yifengchen07">@yifengchen07</a> 提供最初的课程查询网页，其中内置了一份课表数据。</p></div>
     <div class="actions">
       <button type="button" id="import" class="primary">导入或共享课表</button>
       <button type="button" id="refreshShared">刷新共享课表</button>
