@@ -58,7 +58,10 @@ function toSharedBatch(item){
   });
 }
 function stopSharedRead(){sharedRead++;shareAbort?.abort();shareAbort=null;}
+let sharedEnabled=false;
 async function refreshShared(prefix=''){
+  sharedEnabled=true;
+  $('refreshShared').textContent='刷新共享课表';
   stopSharedRead();
   const ver=sharedRead, ctrl=new AbortController();shareAbort=ctrl;
   const action=typeof prefix==='string'&&prefix?prefix+' ':'';
@@ -178,6 +181,6 @@ function startSharing(){
   $('refreshShared').onclick=()=>void refreshShared();
   // A change of ownership in another same-origin tab should update action buttons.
   window.addEventListener('storage',e=>{if(e.key===null||e.key.startsWith(tokenPrefix())){if(e.key===null||!e.newValue){if(e.key===null)tokenMemory.clear();else tokenMemory.delete(e.key.slice(tokenPrefix().length));}updateBatchList();}});
-  window.addEventListener('pageshow',e=>{if(e.persisted)void refreshShared();});
-  void refreshShared();
+  window.addEventListener('pageshow',e=>{if(e.persisted&&sharedEnabled)void refreshShared();});
+  // Querying the static catalog never contacts the optional sharing service.
 }

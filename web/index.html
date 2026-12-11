@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北师大 · 课程查询</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:#20262e;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1600px;margin:auto;padding:28px 32px}
+header,.toolbar,.actions,.pager,.form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;gap:16px;margin-bottom:18px}
+h1{font-size:26px;letter-spacing:-.5px;margin:0 0 3px}
+h2{font-size:16px;margin:0 0 12px}
+p{margin:0;color:#586575}
+button,input,select{font:inherit;color:inherit;border:1px solid #cdd4de;background:white;border-radius:7px;padding:8px 12px}
+button{cursor:pointer}
+button:hover:not(:disabled){background:#edf2f8}
+button.primary{background:#233e63;color:white;border-color:#233e63}
+button.primary:hover:not(:disabled){background:#35567e}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #4079b5;outline-offset:2px}
+.panel,dialog{background:white;border:1px solid #dce2e9;border-radius:12px}
+.panel{padding:18px;margin-bottom:16px}
+#batchPanel{padding:12px 18px}
+#batchSummary{font-weight:600}
+#batchList{list-style:none;margin:10px 0 0;padding:0}
+#batchList li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border-top:1px solid #e8ebef;padding:9px 0;overflow-wrap:anywhere}
+#batchList button{margin-left:auto;padding:4px 10px}
+.filters,.cohorts,.form-grid{display:grid;gap:12px}
+.filters{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.cohorts,.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cohorts{margin-bottom:15px;padding-bottom:15px;border-bottom:1px solid #e4e8ed}
+label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#526071;font-size:13px}
+label input,label select{width:100%;min-width:0;font-size:14px;color:#20262e}
+.wide{grid-column:span 2}
+.actions.filters-actions{margin-top:16px}
+.inline{display:inline-flex;flex-direction:row;align-items:center;gap:7px;font-size:14px}
+.inline input,.inline select{width:auto}
+input[type=checkbox]{accent-color:#233e63}
+.toolbar{justify-content:space-between;margin-bottom:12px}
+.stats{font-size:15px;font-weight:600}
+.sub{font-size:12px;color:#647080;font-weight:400}
+.tablewrap{overflow:auto;max-height:65vh;border:1px solid #e1e5ea;border-radius:8px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;text-align:left}
+th{position:sticky;top:0;background:#edf0f4;z-index:1;white-space:nowrap;color:#435164;font-size:12px;cursor:pointer;user-select:none}
+td,th{padding:11px 12px;border-bottom:1px solid #e8ebef;vertical-align:top}
+tbody tr:hover{background:#f6f8fb}
+td:first-child{min-width:200px}td:nth-child(2){min-width:90px}td:nth-child(3){min-width:125px}td:nth-child(7){min-width:155px}td:nth-child(8){min-width:105px}td:nth-child(9){min-width:210px}
+td small{display:block;color:#647080;margin-top:4px}
+details summary{cursor:pointer;color:#315c8d}
+td details div{margin-top:6px;line-height:1.6}
+.hit{color:#294e76;font-weight:600}
+.pager{justify-content:flex-end;margin-top:14px}
+.empty{text-align:left;padding:26px;color:#617080}
+.note{font-size:12px;line-height:1.7;margin-top:12px}
+dialog{padding:22px;width:min(480px,calc(100% - 28px));max-height:calc(100% - 32px);overflow:auto;box-shadow:0 12px 40px #14263b30;color:inherit}
+dialog::backdrop{background:#17253664}
+dialog h2{font-size:20px;margin:0 0 4px}
+.dialog-lead{font-size:14px;margin-bottom:16px}
+.form-grid{margin-top:14px}
+#file{padding:7px}
+.form-actions{justify-content:flex-end;margin-top:18px}
+#importError{color:#a32c24;margin-top:10px}
+#importError:empty{display:none}
+@media(max-width:700px){main{padding:16px}header{align-items:flex-start;flex-direction:column}.wide{grid-column:span 1}.panel{padding:14px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){main{padding:12px}.form-grid{grid-template-columns:1fr}.filters>.wide{grid-column:1/-1}.actions{gap:7px}}
+#sharedNotice{font-size:13px;color:#435670;background:#f7faff;padding:11px 16px}
+#sharedNotice[data-problem="true"]{background:#fff8ed;color:#764618}
+dialog .note{line-height:1.6}
+.origin-credit{margin-top:4px;font-size:13px}.origin-credit a{color:#23558b;text-underline-offset:2px}
+.cohorts{grid-template-columns:repeat(3,minmax(0,1fr))}.form-grid .college-field{grid-column:1/-1}
+td:nth-child(2){min-width:110px}td:nth-child(3){min-width:85px}td:nth-child(4){min-width:125px}td:nth-child(7){min-width:100px}td:nth-child(8){min-width:155px}td:nth-child(9){min-width:105px}td:nth-child(10){min-width:210px}
+@media(max-width:520px){.cohorts{grid-template-columns:repeat(2,minmax(0,1fr))}.cohorts label:first-child{grid-column:1/-1}}
+#presetNotice{font-size:14px;color:#324e40;background:#f5f9f5;padding:11px 16px}#presetNotice[data-status="error"]{background:#fff8ed;color:#70471b}#retryPresets{padding:3px 9px}
+.cohorts{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.cohorts{grid-template-columns:repeat(2,minmax(0,1fr))}.cohorts label:first-child{grid-column:auto}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>课程查询</h1><p id="semester" role="status" aria-live="polite">正在读取本地课程库…</p><p class="origin-credit">感谢 <a href="https://github.com/yifengchen07">@yifengchen07</a> 提供最初的课程查询网页，其中内置了一份课表数据。</p></div>
+    <div class="actions">
+      <button type="button" id="import" class="primary">导入或共享课表</button>
+      <button type="button" id="refreshShared">查看共享课表</button>
+      <button type="button" id="clearData" disabled>清空本机课表</button>
+      <button type="button" id="export" disabled>导出筛选结果 CSV</button>
+    </div>
+  </header>
+
+  <div class="panel" id="presetNotice" data-status="waiting" role="status" aria-live="polite"><span id="presetMessage">网站自带的课表可按学院、年级和专业直接查询，无需上传。</span> <button id="retryPresets" type="button" hidden>重试载入内置课表</button></div>
+  <p class="panel" id="sharedNotice" role="status" aria-live="polite">本页默认显示网站内置课表和你导入本机的课表。点击“查看共享课表”可另外加载访客提交的课表。</p>
+  <p id="storageNotice" class="panel" role="alert" hidden></p>
+  <details class="panel" id="batchPanel" hidden>
+    <summary id="batchSummary">已导入的文件</summary>
+    <ul id="batchList"></ul>
+  </details>
+
+  <section class="panel" aria-labelledby="filtersTitle">
+    <h2 id="filtersTitle">筛选课程</h2>
+    <div class="cohorts">
+      <label>学期<select id="termFilter"></select></label>
+      <label title="这份课表所属的学生学院">学院<select id="college"></select></label>
+      <label>年级<select id="grade"></select></label>
+      <label>专业<select id="major"></select></label>
+    </div>
+    <div class="filters">
+      <label class="wide">关键词（课程 / 代码 / 教师 / 地点）<input id="q" placeholder="例如统计或 GEN06121"></label>
+      <label>开课单位<select id="dept"></select></label>
+      <label class="wide">课程类别<select id="cat"></select></label>
+      <label>学分<select id="credit"></select></label>
+      <label>星期<select id="day"></select></label>
+      <label>节次（包含该节）<select id="period"></select></label>
+      <label>教学周<select id="week"></select></label>
+      <label>授课方式<select id="mode"></select></label>
+      <label>教师<input id="teacher" placeholder="输入姓名"></label>
+      <label>上课地点<input id="place" placeholder="例如七101"></label>
+    </div>
+    <div class="actions filters-actions">
+      <button type="button" id="reset">清除筛选</button>
+      <label class="inline"><input id="group" type="checkbox" checked>按教学班合并</label>
+    </div>
+  </section>
+  <section class="panel" aria-label="查询结果">
+    <div class="toolbar">
+      <div class="stats" id="stats"></div>
+      <label class="inline">每页
+        <select id="size"><option>25</option><option selected>50</option><option>100</option><option>200</option></select>
+      </label>
+    </div>
+    <div class="tablewrap" id="wrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+    <div class="pager"><button type="button" id="prev">上一页</button><span id="pages"></span><button type="button" id="next">下一页</button></div>
+    <p class="note">按教学班合并时，同一文件内的教学班只要有一条排课符合全部条件，就会显示该班的所有排课。不同文件中的教学班分别显示和计数。人数和容量取自导入的文件。</p>
+  </section>
+</main>
+
+<dialog id="importDialog" aria-labelledby="importTitle" aria-describedby="importHint">
+  <form id="importForm">
+    <h2 id="importTitle">导入或共享课表</h2>
+    <p class="dialog-lead" id="importHint">每次导入一个 JSON 文件。学院、年级和专业适用于整份课表，共享时三项都必须填写。学院指学生所属学院，课程的开课单位仍取自 JSON。</p>
+    <label>课程 JSON 文件<input type="file" id="file" accept=".json,application/json" required></label>
+    <div class="form-grid">
+      <label class="college-field">学院（共享时必填）<input id="importCollege" type="text" list="collegeHints" placeholder="例如统计学院，最多 80 个字符" autocomplete="off"></label>
+      <label>年级（共享时必填）<input id="importGrade" type="text" list="gradeHints" placeholder="例如 2024 级" autocomplete="off"></label>
+      <label>专业（共享时必填）<input id="importMajor" type="text" list="majorHints" placeholder="例如统计学" autocomplete="off"></label>
+    </div>
+    <datalist id="collegeHints"></datalist><datalist id="gradeHints"></datalist><datalist id="majorHints"></datalist>
+    <p class="note"><strong>点击“上传并共享”会将课表公开给所有访问者。</strong> 只上传有权公开的课程安排。请确认课程字段中没有学生姓名、学号、联系方式或其他私密信息。文件名和课表字段以外的内容不会上传。<br>选择“仅导入本机”可将文件保存在此浏览器。</p>
+    <p id="localImportHint" class="note" hidden>本机课表库尚未就绪，仍可上传并共享。</p>
+    <p id="importError" role="alert"></p>
+    <div class="form-actions">
+      <button type="button" id="cancelImport">取消</button><button type="submit" id="confirmImport">仅导入本机</button><button type="button" class="primary" id="shareImport">上传并共享</button>
+    </div>
+  </form>
+</dialog>
+<script type="application/json" id="presetRelease">__PRESET_RELEASE_JSON__</script>
+
+<script src="./shared.js?v=catalog-1"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const collator = new Intl.Collator('zh-CN', {numeric:true});
+const str = value => String(value ?? '');
+const lower = value => str(value).toLowerCase().trim();
+const unique = values => [...new Set(values)].sort(collator.compare);
+const escapeHtml = value => str(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fields = ['q','termFilter','college','grade','major','dept','cat','credit','day','period','week','mode','teacher','place'];
+const days = ['周一','周二','周三','周四','周五','周六','周日'];
+const columns = [
+  ['kcmc','课程名称 / 代码'], ['college','学院'], ['grade','年级'], ['major','专业'], ['xf','学分'], ['zxs','学时'],
+  ['kkdw','开课单位'], ['kclbmc','课程类别'], ['jsxm','授课教师'], ['skdd','排课信息'], ['skfs','授课方式'],
+  ['xkrssx','选课人数上限'], ['syrs','剩余人数（原字段）'], ['pkrs','排课人数'], ['xks','选课数（原字段）']
+];
+const exportColumns = [
+  ['semester','学期'],   ['college','学院'], ['grade','年级'], ['major','专业'], ['kcmc','课程名称'], ['skbjdm','教学班代码'], ['xf','学分'], ['zxs','学时'],
+  ['kkdw','开课单位'], ['kclbmc','课程类别'], ['jsxm','教师'], ['skdd','完整排课'], ['zc','周次'], ['zj','星期'],
+  ['jcxl','节次'], ['cdmc','场地'], ['skfs','授课方式'], ['xkrssx','选课人数上限'], ['syrs','syrs'],
+  ['pkrs','排课人数'], ['xks','xks'], ['xkmtrs','xkmtrs'], ['skbh','授课班号'], ['dwjc','教师单位'],
+  ['uuid','UUID'], ['jc','节次描述']
+];
+let batches = [], rows = [], groups = new Map(), result = [];
+let page = 1, sortKey = 'kcmc', ascending = true, importVersion = 0;
+
+// Isolate this course library from other HTML files hosted on the same origin.
+const libraryPath=location.protocol==='file:' ? location.pathname : location.pathname.replace(/\/index\.html$/, '/');
+const databaseName='course-browser:batches:'+libraryPath;
+let database=null, channel=null, readVersion=0, ready=false;
+function storageMessage(message='') {
+  $('storageNotice').textContent=message;
+  $('storageNotice').hidden=!message;
+}
+function errorText(error) {
+  if(error?.name==='QuotaExceededError')return '浏览器可用存储空间不足。请释放空间后重试。';
+  return error?.message || str(error);
+}
+// Only these historical v1/v2 built-ins ever used numeric keys. Imports always keep their own keys.
+const originalIdentities=[{"college":"统计学院","filename":"a.json","grade":"2024级","major":"统计学","semester":"2026-2027学年第二学期","id":1,"key":"9c2658dd14d5447f0990ad39","recordsHash":"347e960237edabc719b1a7cb3f7ad9a7ac1a401b2807e984af15be5ea751c856"},{"college":"统计学院","filename":"初版课程数据.json","grade":"2024级","major":"经济学-统计学双学位","semester":"2026-2027学年第二学期","id":2,"key":"f1de56d6fe3297f2ae291670","recordsHash":"e745e577d75f848b84b0a5882b6d4da9f367ef5a57cfd518aaf66ee94afe195a"}];
+const release=JSON.parse($('presetRelease').textContent);
+const desired=new Map(release.items.map(item=>[item.key,item]));
+const CATALOG_STATE='$catalog-active', MIGRATION='$catalog-legacy', pageOpened=performance.timeOrigin||Date.now();
+let loadingPresets=false, memoryOnly=false;
+const presetId=key=>'preset:'+key;
+function presetStatus(state,text){
+  $('presetNotice').dataset.status=state;$('presetMessage').textContent=text;
+  $('retryPresets').hidden=state!=='error';
+}
+function stored(store,method,key){
+  return new Promise((resolve,reject)=>{
+    const tx=database.transaction(store,'readonly'),req=key===undefined?tx.objectStore(store)[method]():tx.objectStore(store)[method](key);
+    tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error||new Error('读取课程库失败。'));
+  });
+}
+function withCatalog(operation){
+  return new Promise((resolve,reject)=>{
+    const tx=database.transaction(['batches','presetLedger'],'readwrite'), batches=tx.objectStore('batches'), ledger=tx.objectStore('presetLedger');
+    let result,error;
+    tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(error||tx.error||new Error('目录更新没有完成。'));
+    try{operation(batches,ledger,v=>{result=v;});}catch(e){error=e;tx.abort();}
+  });
+}
+async function sha256(bytes){
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+}
+async function migrateLegacy(){
+  if(!(await stored('presetLedger','get',MIGRATION)))return;
+  const snapshots=await Promise.all(originalIdentities.map(async original=>{
+    const row=await stored('batches','get',original.id);
+    if(!row||row.id!==original.id||!['filename','grade','major','semester'].every(k=>row[k]===original[k])||
+       (Object.hasOwn(row,'college')&&row.college!==original.college)||!Array.isArray(row.records))return null;
+    const raw=JSON.stringify(row.records);
+    return (await sha256(new TextEncoder().encode(raw)))===original.recordsHash?raw:null;
+  }));
+  await withCatalog((store,ledger)=>{
+    const marker=ledger.get(MIGRATION);
+    marker.onsuccess=()=>{
+      if(!marker.result)return;
+      originalIdentities.forEach((original,i)=>{
+        const q=store.get(original.id);
+        q.onsuccess=()=>{
+          const b=q.result;
+          // A missing or different row means the historical built-in was removed. Never tag private imports.
+          if(!b||!snapshots[i]||!['filename','grade','major','semester'].every(k=>b[k]===original[k])||
+             (Object.hasOwn(b,'college')&&b.college!==original.college)||JSON.stringify(b.records)!==snapshots[i]){
+            ledger.put({key:original.key,removed:true});return;
+          }
+          const newId=presetId(original.key);
+          store.delete(original.id);
+          store.put({id:newId,presetKey:original.key,filename:'内置课表',college:original.college,grade:b.grade,major:b.major,semester:b.semester,records:b.records});
+          ledger.put({key:original.key,revision:'legacy'});
+        };
+      });
+      ledger.delete(MIGRATION);
+    };
+  });
+}
+function currentStamp(){return {key:CATALOG_STATE,hash:release.catalogHash,generation:release.generation||0,attempt:release.attempt||1,opened:pageOpened,keys:[...desired.keys()]};}
+function newerThanPage(stamp){
+  if(!stamp||stamp.hash===release.catalogHash)return false;
+  const generation=release.generation||0, attempt=release.attempt||1;
+  if(stamp.generation>0&&generation>0){
+    if(stamp.generation!==generation)return stamp.generation>generation;
+    if(stamp.attempt!==attempt)return stamp.attempt>attempt;
+  }
+  return stamp.opened>pageOpened;
+}
+function claimCatalog(){
+  return withCatalog((_,ledger,done)=>{
+    const q=ledger.get(CATALOG_STATE);
+    q.onsuccess=()=>{
+      if(newerThanPage(q.result)){done(false);return;}
+      const s=currentStamp();
+      if(q.result?.hash===s.hash){
+        s.opened=Math.max(s.opened,q.result.opened);
+        if(q.result.generation>s.generation||(q.result.generation===s.generation&&q.result.attempt>s.attempt)){s.generation=q.result.generation;s.attempt=q.result.attempt;}
+      }
+      ledger.put(s);done(true);
+    };
+  });
+}
+async function getCatalog(){
+  if(!desired.size)return new Map();
+  if(!/^\.\/presets-[0-9a-f]{16}\.json$/.test(release.url)||!/^([0-9a-f]{64})$/.test(release.catalogHash))throw new Error('本站课表目录信息无效。');
+  const url=new URL(release.url,location.href);
+  if(url.origin!==location.origin)throw new Error('课表包必须位于本站。');
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),45000);
+  try{
+    const response=await fetch(url,{signal:ctrl.signal,credentials:'same-origin',redirect:'error'});
+    if(!response.ok)throw new Error('课表文件读取失败（HTTP '+response.status+'）。');
+    const bytes=await response.arrayBuffer();
+    if(await sha256(bytes)!==release.catalogHash)throw new Error('课表文件与当前网页的校验值不一致，请刷新。');
+    const payload=JSON.parse(new TextDecoder().decode(bytes));
+    if(payload.schema!==1||!Array.isArray(payload.batches)||payload.batches.length!==desired.size)throw new Error('课表目录格式无效。');
+    const result=new Map();
+    for(const batch of payload.batches){
+      const item=desired.get(batch.key);
+      if(!item||result.has(batch.key)||!['revision','college','grade','major','semester'].every(k=>item[k]===batch[k])||!Array.isArray(batch.records)||batch.records.length!==item.count)
+        throw new Error('课表文件与网页目录不一致，请刷新。');
+      result.set(item.key,batch);
+    }
+    return result;
+  }finally{clearTimeout(timer);}
+}
+function rowFor(b){return {id:presetId(b.key),presetKey:b.key,filename:'网站内置课表',college:b.college,grade:b.grade,major:b.major,semester:b.semester,records:b.records};}
+function reconcileCatalog(payload){
+  return withCatalog((store,ledger,done)=>{
+    const stamp=ledger.get(CATALOG_STATE);
+    stamp.onsuccess=()=>{
+      if(stamp.result?.hash!==release.catalogHash){done(false);return;}
+      const all=ledger.getAll();
+      all.onsuccess=()=>{
+        const states=new Map(all.result.map(s=>[s.key,s]));
+        for(const [key,state] of states){
+          if(key.startsWith('$')||desired.has(key)||state.removed||state.withdrawn)continue;
+          const row=store.get(presetId(key));
+          row.onsuccess=()=>{
+            if(row.result?.presetKey===key){store.delete(presetId(key));ledger.put({key,withdrawn:true});}
+            else if(!row.result){ledger.put({key,removed:true});}
+          };
+        }
+        for(const [key,item] of desired){
+          const state=states.get(key);
+          if(state?.removed||(!state?.withdrawn&&state?.revision===item.revision))continue;
+          const row=store.get(presetId(key));
+          row.onsuccess=()=>{
+            const previous=row.result;
+            if(previous&&previous.presetKey!==key)return; // Reserve personal records, even if a foreign store supplied a colliding ID.
+            if(state&&!state.withdrawn&&!previous){ledger.put({key,removed:true});return;}
+            const batch=payload?.get(key);
+            if(!batch)return;
+            store.put(rowFor(batch));ledger.put({key,revision:item.revision});
+          };
+        }
+        done(true);
+      };
+    };
+  });
+}
+async function loadReleasedPresets(){
+  if((!ready&&!memoryOnly)||loadingPresets)return;
+  loadingPresets=true;presetStatus('loading','正在检查本站课表目录…');
+  try{
+    if(memoryOnly){
+      const payload=await getCatalog();localLibrary=[...payload.values()].map(b=>makeBatch(rowFor(b)));combineLibraries(true);
+      presetStatus('ready','正在临时查看本站公开课表。本次查询不会保存，无法使用先前的本机移除设置。');return;
+    }
+    if(await claimCatalog()){
+      const states=new Map((await stored('presetLedger','getAll')).map(x=>[x.key,x]));
+      const need=[...desired].some(([key,i])=>{const s=states.get(key);return !s||(!s.removed&&(s.withdrawn||s.revision!==i.revision));});
+      const payload=need?await getCatalog():null;
+      if(!database||!ready)return;
+      if(await reconcileCatalog(payload))await afterCommit(true);else await refreshFromStore(true,true);
+    }else await refreshFromStore(true,true);
+    presetStatus('ready','网站自带的课表可按学院、年级、专业和学期直接查询，无需上传。');
+  }catch(error){presetStatus('error','未能载入本次课表目录。已保存的数据仍可查询。'+(error.name==='AbortError'?'读取超时。':errorText(error)));}
+  finally{loadingPresets=false;}
+}
+async function removeLocalBatches(batch=null){
+  try{
+    await withCatalog((store,ledger)=>{
+      if(batch===null){
+        store.clear();
+        const stamp=ledger.get(CATALOG_STATE);
+        stamp.onsuccess=()=>{for(const key of new Set([...desired.keys(),...(stamp.result?.keys||[])]))ledger.put({key,removed:true});};
+      }else{
+        store.delete(batch.id);
+        if(batch.presetKey)ledger.put({key:batch.presetKey,removed:true});
+      }
+    });
+    await afterCommit(true);
+  }catch(error){storageMessage('删除未完成。'+errorText(error));}
+}
+$('retryPresets').onclick=loadReleasedPresets;
+
+function openDatabase() {
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(new Error('当前浏览器未提供本地数据库。'));return;}
+    const req=indexedDB.open(databaseName,3);
+    let initError=null;
+    req.onupgradeneeded=e=>{
+      try {
+        if(!req.result.objectStoreNames.contains('batches'))req.result.createObjectStore('batches',{keyPath:'id',autoIncrement:true});
+        const ledger=req.result.objectStoreNames.contains('presetLedger')?req.transaction.objectStore('presetLedger'):req.result.createObjectStore('presetLedger',{keyPath:'key'});
+        if(e.oldVersion>0&&e.oldVersion<3)ledger.put({key:MIGRATION});
+      }catch(error){initError=error;req.transaction.abort();}
+    };
+    req.onblocked=()=>storageMessage('另一个窗口占用了课程数据库。请关闭其他课程查询页，再回到此页。');
+    req.onerror=()=>reject(initError||req.error);
+    req.onsuccess=()=>resolve(req.result);
+  });
+}
+function runStore(mode,operation) {
+  return new Promise((resolve,reject)=>{
+    const tx=database.transaction('batches',mode);
+    const req=operation(tx.objectStore('batches'));
+    tx.oncomplete=()=>resolve(req.result);
+    tx.onabort=()=>reject(tx.error||new Error('存储操作未完成。'));
+  });
+}
+function makeBatch({records,...metadata}) {
+  const {id,grade,major}=metadata;
+  const college=typeof metadata.college==='string'?metadata.college:'';
+  return {...metadata,college,rows:records.map((record,i)=>{
+    const sourceKey=record.skbjdm?['code',record.skbjdm]:record.uuid?['uuid',record.uuid]:['row',i];
+    return {...record,semester:str(metadata.semester),college,grade,major,groupKey:JSON.stringify([id,...sourceKey])};
+  })};
+}
+async function refreshFromStore(keep=true,force=false) {
+  const version=++readVersion;
+  if(!force){
+    const keys=await runStore('readonly',store=>store.getAllKeys());
+    if(version!==readVersion || (keys.length===localLibrary.length && keys.every((id,i)=>id===localLibrary[i].id)))return;
+  }
+  const saved=await runStore('readonly',store=>store.getAll());
+  if(version!==readVersion)return;
+  localLibrary=saved.map(makeBatch);
+  combineLibraries(keep || sharedLibrary.size>0);
+}
+async function refreshOtherChanges() {
+  if(!ready)return;
+  try{await refreshFromStore();}
+  catch(error){storageMessage('未能读取最新课程。请刷新后重试。'+errorText(error));}
+}
+async function afterCommit(keep) {
+  try{channel?.postMessage('changed');}catch{}
+  try{await refreshFromStore(keep,true);storageMessage();}
+  catch(error){storageMessage('更改已保存，但未能刷新课程列表。请重新打开页面。'+errorText(error));}
+}
+async function saveDeletion(operation) {
+  try{await runStore('readwrite',operation);}
+  catch(error){storageMessage('删除未完成。'+errorText(error));return;}
+  await afterCommit(true);
+}
+async function startDatabase() {
+  try {
+    database=await openDatabase();
+    database.onversionchange=()=>{
+      ready=false; database.close(); database=null; $('confirmImport').disabled=true; $('localImportHint').hidden=false; $('clearData').disabled=true; updateBatchList();
+      storageMessage('本地数据库已变更。请重新打开课程查询页。');
+    };
+    try {
+      channel=new BroadcastChannel(databaseName);
+      channel.onmessage=()=>{if(ready)refreshFromStore(true,true).catch(e=>storageMessage('未能获取另一窗口的更改。'+errorText(e)));};
+    }catch{}
+    await migrateLegacy();
+    await refreshFromStore(false,true);
+    ready=true; $('localImportHint').hidden=true; if(!savingImport)$('confirmImport').disabled=false;
+    storageMessage();
+    void loadReleasedPresets();
+    window.addEventListener('focus',refreshOtherChanges);
+    window.addEventListener('pageshow',refreshOtherChanges);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOtherChanges();});
+  }catch(error){
+    if(database){database.close();database=null;}
+    ready=false;memoryOnly=true;combineLibraries(true); $('localImportHint').hidden=false; $('confirmImport').disabled=true;
+    storageMessage('未能读取本机课表库。可以临时查看本站的公开课表。要恢复本机导入和移除设置，请允许浏览器本地存储。'+errorText(error));
+    void loadReleasedPresets();
+  }
+}
+
+function fillSelect(id, pairs, allLabel, keep=false) {
+  const select = $(id), previous = select.value, fragment = document.createDocumentFragment();
+  fragment.append(new Option(allLabel,''));
+  for(const [value,label] of pairs) fragment.append(new Option(label,value));
+  select.replaceChildren(fragment);
+  if(keep && Array.from(select.options).some(o=>o.value===previous)) select.value=previous;
+}
+function range(text) {
+  return str(text).split(',').flatMap(part=>{
+    const m=part.trim().match(/^(\d+)(?:-(\d+))?$/);
+    if(!m)return [];
+    const start=+m[1], end=+(m[2]||m[1]);
+    return Array.from({length:Math.max(0,Math.min(100,end-start+1))},(_,i)=>start+i);
+  });
+}
+function weeks(r) {
+  const schedule=str(r.skdd), odd=schedule.includes('单周'), even=schedule.includes('双周');
+  return range(r.zc).filter(n=>(!odd&&!even)||(odd&&n%2===1)||(even&&n%2===0));
+}
+// An empty select value means “all”. A prefixed tag also represents a deliberately blank label.
+const tagValue = tag => 'tag:'+tag;
+function tagOptions(id, pool, title, keep=false) {
+  const values=unique(pool.map(batch=>batch[id]));
+  const pairs=values.filter(Boolean).map(v=>[tagValue(v),v]);
+  if(values.includes(''))pairs.push([tagValue(''),'未填写'+title]);
+  fillSelect(id,pairs,'全部'+title,keep);
+}
+function collegePool(){
+  const college=$('college').value;
+  return college?batches.filter(b=>tagValue(b.college)===college):batches;
+}
+function refreshGrades(keep=false){
+  tagOptions('grade',collegePool(),'年级',keep);
+}
+function refreshMajors(keep=false) {
+  const grade=$('grade').value;
+  tagOptions('major',collegePool().filter(b=>!grade||tagValue(b.grade)===grade),'专业',keep);
+}
+function fillHints(id, values) {
+  const fragment=document.createDocumentFragment();
+  for(const name of unique(values.filter(Boolean)))fragment.append(new Option(name,name));
+  $(id).replaceChildren(fragment);
+}
+function refreshData(keep=false, keepPage=false) {
+  rows=batches.flatMap(b=>b.rows);
+  groups=new Map();
+  for(const r of rows) {
+    if(!groups.has(r.groupKey))groups.set(r.groupKey,[]);
+    groups.get(r.groupKey).push(r);
+  }
+  if(!keep)for(const id of fields)$(id).value='';
+  const termNames=unique(batches.map(b=>str(b.semester)));
+  fillSelect('termFilter',termNames.map(t=>[tagValue(t),t||'未填写学期']),'全部学期',keep);
+  tagOptions('college',batches,'学院',keep);
+  refreshGrades(keep);
+  refreshMajors(keep);
+  for(const [id,key,title] of [['dept','kkdw','全部单位'],['cat','kclbmc','全部类别'],['credit','xf','全部学分'],['mode','skfs','全部方式']]) {
+    const values=unique(rows.map(r=>str(r[key])).filter(Boolean));
+    fillSelect(id, values.map(v=>[v,v]), title,keep);
+  }
+  fillSelect('day',[...days.map((d,i)=>[i+1,d]),['none','未排时间']],'全部星期',keep);
+  fillSelect('period',Array.from({length:12},(_,i)=>[i+1,'第 '+(i+1)+' 节']),'全部节次',keep);
+  fillSelect('week',unique(rows.flatMap(weeks)).map(n=>[n,'第 '+n+' 周']),'全部教学周',keep);
+  fillHints('collegeHints',batches.map(b=>b.college));
+  fillHints('gradeHints',batches.map(b=>b.grade));
+  fillHints('majorHints',batches.map(b=>b.major));
+  $('clearData').disabled=!localLibrary.length || !database;
+  const terms=unique(batches.map(b=>b.semester).filter(Boolean));
+  $('semester').textContent=batches.length
+    ? [terms.join('、'),(memoryOnly?'临时查看 ':'本机 ')+localLibrary.length+' 份',...(sharedLibrary.size?['共享 '+sharedLibrary.size+' 份']:[])].filter(Boolean).join(' · ')
+    : '尚未导入课程数据';
+  updateBatchList();
+  if(!keepPage){page=1;$('wrap').scrollTop=0;}
+  render();
+}
+function updateBatchList() {
+  const panel=$('batchPanel'), list=$('batchList');
+  panel.hidden=batches.length===0;
+  $('batchSummary').textContent='课表来源（'+(memoryOnly?'临时查看 ':'本机 ')+localLibrary.length+' 份'+(sharedLibrary.size?'，共享 '+sharedLibrary.size+' 份':'')+'）';
+  list.replaceChildren();
+  for(const b of batches) {
+    const li=document.createElement('li'), label=document.createElement('span'), btn=document.createElement('button');
+    if(b.presetKey)li.dataset.presetKey=b.presetKey;
+    label.textContent=[b.sharedId?'共享课表':b.presetKey?'网站内置课表':('本机导入 · '+b.filename),b.college||'未填写学院',b.grade||'未填写年级',b.major||'未填写专业',b.semester,b.rows.length+' 条排课'].filter(Boolean).join(' · ');
+    if(b.sharedId){
+      li.dataset.sharedId=b.sharedId;
+      li.append(label);
+      if(ownerToken(b.sharedId)){
+        btn.type='button';btn.dataset.unshareId=b.sharedId;btn.textContent='撤回共享';
+        btn.onclick=()=>void withdrawShared(b.sharedId,btn);
+        li.append(btn);
+      }
+      list.append(li); continue;
+    }
+    btn.type='button'; btn.disabled=!database; btn.textContent='移除本机课表'; btn.setAttribute('aria-label','移除 '+label.textContent);
+    btn.onclick=()=>{
+      if(!window.confirm('从此浏览器中移除这份课表吗？\n'+label.textContent))return;
+      void removeLocalBatches(b);
+    };
+    li.append(label,btn); list.append(li);
+  }
+}
+function matches(r,f,words) {
+  const haystack=[r.kcmc,r.skbjdm,r.jsxm,r.kkdw,r.skdd,r.kclbmc].join(' ').toLowerCase();
+  return (!f.termFilter||f.termFilter===tagValue(r.semester))&&(!f.college||f.college===tagValue(r.college))&&(!f.grade||f.grade===tagValue(r.grade))&&(!f.major||f.major===tagValue(r.major))
+    &&words.every(word=>haystack.includes(word))
+    &&(!f.dept||str(r.kkdw)===f.dept)&&(!f.cat||str(r.kclbmc)===f.cat)&&(!f.credit||str(r.xf)===f.credit)
+    &&(!f.day||(f.day==='none'?!r.zj:str(r.zj)===f.day))
+    &&(!f.period||range(r.jcxl).includes(+f.period))&&(!f.week||weeks(r).includes(+f.week))
+    &&(!f.mode||str(r.skfs)===f.mode)&&lower(r.jsxm).includes(lower(f.teacher))
+    &&lower([r.cdmc,r.skdd].join(' ')).includes(lower(f.place));
+}
+function orderValue(records) {
+  return ['jsxm','skdd','skfs'].includes(sortKey)?unique(records.map(r=>str(r[sortKey]))).join(' '):records[0][sortKey];
+}
+function rowHtml(records,hits) {
+  const r=records[0];
+  const cells=columns.map(([key])=>{
+    if(key==='kcmc')return '<b>'+escapeHtml(str(r.kcmc).replace(/\[[^\]]+\]$/,''))+'</b><small>'+escapeHtml(r.skbjdm)+'</small><small>'+escapeHtml(r.semester)+'</small>';
+    if(key==='college'||key==='grade'||key==='major')return escapeHtml(r[key])||'<span class="sub">未填写</span>';
+    if(key==='jsxm'||key==='skfs')return unique(records.map(x=>str(x[key])).filter(Boolean)).map(escapeHtml).join('、');
+    if(key==='skdd'&&records.length>1) {
+      const ordered=[...records].sort((x,y)=>(+x.zj||8)-(+y.zj||8)||(range(x.jcxl)[0]||99)-(range(y.jcxl)[0]||99)||(weeks(x)[0]||99)-(weeks(y)[0]||99));
+      const schedule=ordered.map(x=>'<div class="'+(hits.has(x)?'hit':'')+'">'+escapeHtml(x.skdd)+' · '+escapeHtml(x.jsxm)+'</div>').join('');
+      return '<details><summary>'+records.length+' 条排课（'+records.filter(x=>hits.has(x)).length+' 条匹配）</summary>'+schedule+'</details>';
+    }
+    return escapeHtml(r[key]);
+  });
+  return '<tr>'+cells.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>';
+}
+function render() {
+  const f=Object.fromEntries(fields.map(id=>[id,$(id).value])), words=lower(f.q).split(/\s+/).filter(Boolean);
+  const matched=rows.filter(r=>matches(r,f,words)), hits=new Set(matched), ids=new Set(matched.map(r=>r.groupKey));
+  result=$('group').checked?[...ids].map(id=>groups.get(id)):matched.map(r=>[r]);
+  result.sort((a,b)=>{
+    const x=orderValue(a), y=orderValue(b);
+    return (typeof x==='number'&&typeof y==='number'?x-y:collator.compare(str(x),str(y)))*(ascending?1:-1);
+  });
+  $('export').disabled=!result.length;
+  $('stats').innerHTML=ids.size+' 个教学班 · '+matched.length+' 条匹配排课 <span class="sub">/ 全部 '+groups.size+' 班、'+rows.length+' 条</span>';
+  const n=Number($('size').value), pages=Math.max(1,Math.ceil(result.length/n));
+  page=Math.min(page,pages);
+  $('pages').textContent='第 '+page+' / '+pages+' 页';
+  $('prev').disabled=page===1; $('next').disabled=page===pages;
+  $('head').innerHTML=columns.map(([k,t])=>'<th data-key="'+k+'" aria-sort="'+(k===sortKey?(ascending?'ascending':'descending'):'none')+'">'+t+(k===sortKey?(ascending?' ↑':' ↓'):'')+'</th>').join('');
+  const emptyMessage=!batches.length?'请点击“导入或共享课表”选择课程文件':rows.length?'没有符合条件的课程':'已导入的文件中没有排课记录';
+  $('body').innerHTML=result.slice((page-1)*n,page*n).map(records=>rowHtml(records,hits)).join('')||'<tr><td class="empty" colspan="'+columns.length+'">'+emptyMessage+'</td></tr>';
+}
+for(const id of fields) {
+  $(id).addEventListener($(id).tagName==='SELECT'?'change':'input',()=>{
+    if(id==='college')refreshGrades(true);
+    if(id==='college'||id==='grade')refreshMajors(true);
+    page=1; render();
+  });
+}
+for(const id of ['group','size'])$(id).addEventListener('change',()=>{page=1;render();});
+$('reset').onclick=()=>{for(const id of fields)$(id).value='';refreshGrades();refreshMajors();page=1;render();};
+$('head').onclick=e=>{
+  const key=e.target.closest('th')?.dataset.key;
+  if(key){ascending=key===sortKey?!ascending:true;sortKey=key;page=1;render();}
+};
+$('prev').onclick=()=>{page--;render();$('wrap').scrollTop=0;};
+$('next').onclick=()=>{page++;render();$('wrap').scrollTop=0;};
+
+const dialog=$('importDialog'), form=$('importForm');
+let savingImport=false;
+function cancelImport(){
+  if(savingImport)return;
+  ++importVersion;
+  dialog.close();
+}
+$('import').onclick=()=>{
+  form.reset(); $('importError').textContent=''; $('confirmImport').disabled=!ready; $('localImportHint').hidden=ready;
+  dialog.showModal();
+};
+$('cancelImport').onclick=cancelImport;
+dialog.addEventListener('cancel',e=>{e.preventDefault();cancelImport();});
+$('file').onchange=()=>{$('importError').textContent='';};
+form.onsubmit=async e=>{
+  e.preventDefault();
+  if(!ready||savingImport||$('confirmImport').disabled)return;
+  const file=$('file').files[0];
+  if(!file)return;
+  const version=++importVersion, college=$('importCollege').value.trim(), grade=$('importGrade').value.trim(), major=$('importMajor').value.trim();
+  $('importError').textContent=''; $('confirmImport').disabled=true;
+  try {
+    if(Array.from(college).length>80)throw new Error('学院最多 80 个字符。');
+    const text=await file.text();
+    if(version!==importVersion||!dialog.open)return;
+    const d=JSON.parse(text.replace(/^\uFEFF/,''));
+    const list=d?.data?.jslist;
+    if(!Array.isArray(list)||!list.every(r=>r&&typeof r==='object'&&!Array.isArray(r)))throw new Error('缺少有效的 data.jslist 排课列表');
+    const batch={college,grade,major,semester:str(d.data.xnxq),filename:file.name,records:list};
+    // Freeze the dialog through the write so cancelling never reports a misleading result.
+    savingImport=true;
+    $('cancelImport').disabled=true;
+    try{await runStore('readwrite',store=>store.add(batch));}
+    catch(error){throw new Error('未能保存到本地。'+errorText(error));}
+    await afterCommit(false);
+    try{navigator.storage?.persist?.().catch(()=>{});}catch{}
+    dialog.close();
+    form.reset();
+  }catch(error) {
+    if(version===importVersion)$('importError').textContent='无法导入此文件。'+(error instanceof SyntaxError?'请确认文件是有效的 JSON。':error.message);
+  }finally{
+    if(version===importVersion){savingImport=false;$('confirmImport').disabled=!ready;$('cancelImport').disabled=false;}
+  }
+};
+$('clearData').onclick=()=>{
+  if(!window.confirm('清空此浏览器中的全部本机课表吗？共享课表和原 JSON 文件会保留。'))return;
+  ++importVersion; form.reset(); void removeLocalBatches();
+};
+$('export').onclick=()=>{
+  if(!result.length)return;
+  const quote=x=>'"'+str(x).replace(/^(?=\s*[=+@-]|[\t\r\n])/,"'").replace(/"/g,'""')+'"';
+  const csv='\ufeff'+[exportColumns.map(([,t])=>quote(t)).join(','),
+    ...result.flat().map(r=>exportColumns.map(([k])=>quote(r[k])).join(','))].join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})), a=document.createElement('a');
+  a.href=url; a.download='课程筛选结果.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+startDatabase();
+startSharing();
+
+</script></body></html>
